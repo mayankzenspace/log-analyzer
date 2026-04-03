@@ -1,0 +1,8 @@
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: log-intelligence
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health

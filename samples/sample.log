@@ -1,0 +1,21 @@
+2026-04-03T14:01:02.103Z INFO  api-gateway request_id=8f2a991c path=/v1/users method=GET latency_ms=12
+2026-04-03T14:01:03.881Z WARN  api-gateway request_id=ad104bde path=/v1/orders method=POST latency_ms=890 throttle=soft
+2026-04-03T14:01:05.010Z ERROR worker-billing stripe_webhook verification failed attempt=2 event_id=evt_19xyz
+Apr  3 14:01:06 prod-db-01 postgres[4521]: ERROR: deadlock detected on relation invoices_pkey
+Apr  3 14:01:07 prod-db-01 postgres[4521]: DETAIL: Process 4521 waits for AccessShareLock on transaction 883412
+203.0.113.44 - - [03/Apr/2026:14:01:08 +0000] "GET /assets/logo.svg HTTP/1.1" 200 4280 "-" "Mozilla/5.0"
+203.0.113.91 - - [03/Apr/2026:14:01:09 +0000] "POST /api/checkout HTTP/1.1" 502 166 "-" "checkout-bot/1.2"
+{"timestamp":"2026-04-03T14:01:10.221+00:00","level":"info","service":"search-index","msg":"batch committed docs=4821 shards=6 duration_ms=4203"}
+{"ts":"2026-04-03T14:01:11Z","severity":"ERROR","component":"ingest","message":"s3 multipart upload aborted bucket=analytics key=dt=2026-04-03/part-004.json reason=IncompleteBody"}
+2026-04-03T14:01:12.004Z DEBUG cache-layer hit_ratio=0.91 namespace=user-sessions keys_evicted=2
+2026-04-03T14:01:13.200Z INFO  sse-hub connections=18402 fanout_ms=3 event=dashboard.metrics.tick
+plain line without standard level but mentioning timeout connecting to upstream redis:6379
+2026-04-03T14:01:15.441Z CRITICAL safety valve tripped queue_depth=120000 autoscale_max reached
+2026-04-03T14:01:16.009Z INFO  api-gateway request_id=91aa10ff path=/health method=GET latency_ms=3
+Apr  3 14:01:18 edge-router haproxy[8831]: backend srv_down name=api-az-b slot=7
+2026-04-03T14:01:19.330Z WARN  ml-inference model=v9 batch stalled gpu_temp_c=81
+{"timestamp":"2026-04-03T14:01:20.000Z","level":"warning","service":"payments","msg":"retry scheduled attempt=3 for payout batch 77ea9f3c"}
+2026-04-03T14:01:21.771Z INFO  api-gateway request_id=c00d1e01 path=/v1/search method=GET latency_ms=56
+203.0.113.44 - - [03/Apr/2026:14:01:22 +0000] "GET /v1/search?q=spring HTTP/1.1" 200 90211 "-" "Mozilla/5.0"
+2026-04-03T14:01:23.000Z ERROR worker-billing duplicate event ignored idempotency_key=a1b2c3d4
+2026-04-03T14:01:24.512Z INFO  backup job snapshot_complete bytes=4.2TiB dest=s3://cold-archive/prod

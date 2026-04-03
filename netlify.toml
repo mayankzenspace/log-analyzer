@@ -1,0 +1,15 @@
+# Netlify can host this folder as a static site. The FastAPI backend cannot run on Netlify.
+# Recommended: deploy the full app on Render (see README) and use one URL for UI + API.
+#
+# Split deploy (optional): uncomment redirects and set your Render (or other) API URL so
+# /api/* on Netlify proxies to your backend.
+#
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://YOUR-SERVICE.onrender.com/api/:splat"
+#   status = 200
+#   force = true
+
+[build]
+  publish = "static"
+  command = "echo 'Static publish only'"

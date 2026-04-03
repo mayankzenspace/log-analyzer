@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js" defer></script>
+    <!-- If the UI is on Netlify/Pages and the API elsewhere (no /api proxy), set the API origin here: -->
+    <!-- <script>window.__API_BASE__ = "https://your-api.onrender.com";</script> -->
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="bg-bloom" aria-hidden="true"></div>
+    <header class="shell-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Log Intelligence</h1>
+          <p class="tagline">Ingest any text log — surface structure, rhythm, and risk in one view.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn ghost" id="btn-sample">Load sample (this tab)</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="panel instance-bar card" aria-label="Log instances">
+        <div class="instance-bar-inner">
+          <span class="instance-bar-label muted small">Instances</span>
+          <div class="tab-strip" id="tab-strip" role="tablist"></div>
+          <button type="button" class="btn ghost btn-tab-add" id="btn-add-tab" title="New instance">
+            + New
+          </button>
+        </div>
+        <p class="instance-hint muted small">
+          Each instance keeps its own log, charts, and format template. Switch tabs to compare streams; double-click a
+          tab name to rename.
+        </p>
+      </section>
+
+      <section class="panel template-panel card">
+        <label class="template-label" for="template-select">Format template for active instance</label>
+        <select id="template-select" class="template-select" aria-describedby="template-hint">
+          <option value="auto">Auto — detect JSON, access, syslog, and plain text</option>
+          <option value="jsonl">JSON lines — structured JSON first; skips access-log shaping</option>
+          <option value="access">HTTP access — nginx / combined log style first</option>
+          <option value="syslog">Syslog / plain — timestamps and severity in free text</option>
+          <option value="plain">Plain — no JSON or access parsing; ISO timestamps + levels only</option>
+        </select>
+        <p id="template-hint" class="template-hint muted small"></p>
+      </section>
+
+      <section class="panel drop-panel" id="drop-panel">
+        <input type="file" id="file-input" accept=".log,.txt,.out,text/*,*/*" hidden />
+        <div class="drop-inner" id="drop-inner" tabindex="0" role="button" aria-label="Upload log file">
+          <div class="drop-icon" aria-hidden="true"></div>
+          <p class="drop-title">Drop a log file here</p>
+          <p class="drop-hint">or click to browse — UTF-8 text, up to ~20&nbsp;MB</p>
+          <button type="button" class="btn primary" id="btn-browse">Choose file</button>
+        </div>
+        <p class="file-meta muted" id="file-meta"></p>
+      </section>
+
+      <section class="panel intro empty-state" id="empty-state">
+        <p>
+          Charts and narrative signals update instantly after upload. Timestamps, JSON lines, syslog, and
+          common access-log shapes are interpreted automatically; everything else still contributes to volume
+          and vocabulary signals.
+        </p>
+      </section>
+
+      <div id="dashboard" class="dashboard hidden">
+        <section class="grid kpis">
+          <article class="card kpi">
+            <span class="kpi-label">Lines ingested</span>
+            <span class="kpi-value" id="kpi-total">—</span>
+          </article>
+          <article class="card kpi">
+            <span class="kpi-label">Timestamp coverage</span>
+            <span class="kpi-value" id="kpi-ts-cov">—</span>
+          </article>
+          <article class="card kpi">
+            <span class="kpi-label">Span</span>
+            <span class="kpi-value small" id="kpi-span">—</span>
+          </article>
+          <article class="card kpi glow">
+            <span class="kpi-label">Recent stability</span>
+            <span class="kpi-value" id="kpi-pulse">—</span>
+            <div class="pulse-bar"><div class="pulse-fill" id="pulse-fill"></div></div>
+          </article>
+        </section>
+
+        <section class="grid charts-row">
+          <article class="card chart-card wide">
+            <h2>Activity by severity</h2>
+            <p class="muted small">Stacked timeline when timestamps resolve; each band is a severity bucket.</p>
+            <div class="chart-wrap tall"><canvas id="chart-timeline"></canvas></div>
+          </article>
+          <article class="card chart-card">
+            <h2>Severity mix</h2>
+            <div class="chart-wrap"><canvas id="chart-levels"></canvas></div>
+          </article>
+        </section>
+
+        <section class="grid charts-row hidden" id="row-segment">
+          <article class="card chart-card wide">
+            <h2>Volume by file segment</h2>
+            <p class="muted small">When timestamps are sparse, we show density across the file to expose bursts.</p>
+            <div class="chart-wrap"><canvas id="chart-segments"></canvas></div>
+          </article>
+        </section>
+
+        <section class="grid charts-row hidden" id="row-sources">
+          <article class="card chart-card wide">
+            <h2>Tagged sources</h2>
+            <div class="chart-wrap short"><canvas id="chart-sources"></canvas></div>
+          </article>
+        </section>
+
+        <section class="grid split">
+          <article class="card">
+            <h2>Top recurring patterns</h2>
+            <ul class="pattern-list" id="list-patterns"></ul>
+          </article>
+          <article class="card">
+            <h2>Salient keywords</h2>
+            <div class="token-cloud" id="token-cloud"></div>
+          </article>
+        </section>
+
+        <section class="card">
+          <h2>Latest errors</h2>
+          <div class="error-feed" id="error-feed"></div>
+        </section>
+
+        <section class="card">
+          <h2>Live tail preview</h2>
+          <div class="table-wrap">
+            <table class="log-table" id="tail-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Time</th>
+                  <th>Level</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <p class="error-banner hidden" id="error-banner" role="alert"></p>
+    </main>
+
+    <footer class="shell-footer muted small">
+      Log Intelligence — local-first analysis; files are not stored.
+    </footer>
+  </body>
+</html>
